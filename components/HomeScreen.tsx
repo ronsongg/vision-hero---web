@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Game } from "../types";
+import { soundManager } from "../utils/SoundManager";
 
 interface HomeScreenProps {
   games: Game[];
@@ -13,6 +14,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({
   onDashboard,
 }) => {
   const [selectedGameId, setSelectedGameId] = useState<string>("");
+  const [robotPose, setRobotPose] = useState<string>("normal");
 
   useEffect(() => {
     if (games.length > 0 && !selectedGameId) {
@@ -83,18 +85,32 @@ const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="bg-white/40 dark:bg-white/5 backdrop-blur-sm rounded-[3rem] p-8 md:p-12 landscape:p-6 md:landscape:p-12 w-full max-w-5xl shadow-sm border border-white/50 dark:border-white/5 relative">
             <div className="flex flex-col md:flex-row landscape:flex-row items-center justify-center gap-10 md:gap-20 landscape:gap-8 md:landscape:gap-20">
               {/* Mascot Area */}
-              <div className="relative group cursor-pointer">
-                <div className="absolute -top-20 -right-10 md:-right-20 bg-white dark:bg-surface-dark px-6 py-4 rounded-3xl rounded-bl-none shadow-lg transform transition-transform duration-500 hover:scale-105 z-20 max-w-[200px] landscape:hidden md:landscape:block">
+              <div
+                className="relative group cursor-pointer"
+                onClick={() => {
+                  const poses = ["normal", "wink", "surprise", "happy"];
+                  // 随机切换到一个不同的姿势
+                  const availablePoses = poses.filter(p => p !== robotPose);
+                  const nextPose = availablePoses[Math.floor(Math.random() * availablePoses.length)];
+                  setRobotPose(nextPose);
+
+                  // 播放机器人音效
+                  soundManager.playRobotInteract();
+                }}
+              >
+                <div className="absolute -top-20 -right-10 md:-right-20 bg-white dark:bg-surface-dark px-6 py-4 rounded-3xl rounded-bl-none shadow-lg transform transition-transform duration-500 hover:scale-105 z-20 max-w-[200px] landscape:hidden md:landscape:block pointer-events-none select-none">
                   <p className="text-text-dark dark:text-primary font-bold text-lg leading-tight">
-                    我充满电了！你呢？
+                    {robotPose === "normal" && "准备好挑战了吗？"}
+                    {robotPose === "wink" && "我相信你可以的！"}
+                    {robotPose === "surprise" && "哇！你真棒！"}
+                    {robotPose === "happy" && "太开心了！"}
                   </p>
                 </div>
-                <div className="w-56 h-56 md:w-72 md:h-72 landscape:w-40 landscape:h-40 md:landscape:w-72 md:landscape:h-72 relative z-10 transition-transform duration-300 hover:-rotate-3">
+                <div className="w-56 h-56 md:w-72 md:h-72 landscape:w-40 landscape:h-40 md:landscape:w-72 md:landscape:h-72 relative z-10 transition-transform duration-300 hover:-rotate-3 active:scale-95">
                   <div
-                    className="w-full h-full bg-center bg-contain bg-no-repeat drop-shadow-2xl rounded-[2rem]"
+                    className="w-full h-full bg-center bg-contain bg-no-repeat drop-shadow-2xl rounded-[2rem] transition-all duration-300"
                     style={{
-                      backgroundImage:
-                        "url('https://lh3.googleusercontent.com/aida-public/AB6AXuD3W0IReYnebQAEaELC-wi41pREItWTl1vKJHz1iuJiJnn5mY8Er-AKuRksXkWr0p-T7fMvyUXSebDzzr9meIPzMwXXZ-uHmrgte24_ji0D9f2my3a5LrwAsBYzegVa1SnYjSnWFbsSNbgUcahU4fP0TKin_nPrhAWGk2mqduxN19muUh7JOjfIro4yMySFG11YiJc74POo_4-1kXYjTFFCTaIHHQmDbPOywFJAReoN152MTtpQ04s4SJKDt4QOIbmTlNScOD6jTZzQ')",
+                      backgroundImage: `url('/robot-pose-${robotPose}.png')`,
                     }}
                   >
                     <div className="absolute inset-0 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-[2rem] opacity-20 mix-blend-overlay"></div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Game } from "../types";
+import FocusMatrixGame from "./FocusMatrixGame";
 
 interface GameScreenProps {
   game: Game;
@@ -8,7 +9,20 @@ interface GameScreenProps {
   onFinish: () => void;
 }
 
-const GameScreen: React.FC<GameScreenProps> = ({
+const GameScreen: React.FC<GameScreenProps> = (props) => {
+  const { game } = props;
+
+  // Focus Matrix 游戏分支
+  if (game.id === "focus-matrix") {
+    return <FocusMatrixGame {...props} game={game as any} />;
+  }
+
+  // 以下是原有游戏逻辑
+  return <DefaultGame {...props} />;
+};
+
+// 默认游戏组件（原有逻辑）
+const DefaultGame: React.FC<GameScreenProps> = ({
   game,
   onPause,
   onExit,
@@ -19,16 +33,16 @@ const GameScreen: React.FC<GameScreenProps> = ({
 
   // Default config if not present
   const config = game.config || {
-      targetSize: 1,
-      speed: 1,
-      gravity: true,
-      description: ""
+    targetSize: 1,
+    speed: 1,
+    gravity: true,
+    description: ""
   };
 
   // Simulate game progress
   useEffect(() => {
     // Speed multiplier from config
-    const baseSpeed = 0.1; 
+    const baseSpeed = 0.1;
     const increment = baseSpeed * config.speed;
 
     const timer = setInterval(() => {
@@ -55,17 +69,17 @@ const GameScreen: React.FC<GameScreenProps> = ({
 
   // Inline style for dynamic animation speed
   const animationStyle = {
-      animationDuration: `${6 / config.speed}s`
+    animationDuration: `${6 / config.speed}s`
   } as React.CSSProperties;
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-background-light dark:bg-background-dark text-[#0d1c17] dark:text-white font-display selection:bg-primary selection:text-[#0d1c17]">
       {/* HUD Info (Optional for debug/feedback) */}
       <div className="fixed top-20 left-5 z-40 bg-black/10 dark:bg-white/5 backdrop-blur-md rounded-lg p-2 text-[10px] text-neutral-500 font-mono pointer-events-none opacity-50">
-          MODE: {game.name}<br/>
-          SPEED: {config.speed}x<br/>
-          SIZE: {config.targetSize}x<br/>
-          GRAVITY: {config.gravity ? "ON" : "OFF"}
+        MODE: {game.name}<br />
+        SPEED: {config.speed}x<br />
+        SIZE: {config.targetSize}x<br />
+        GRAVITY: {config.gravity ? "ON" : "OFF"}
       </div>
 
       {/* Top Progress Bar */}
@@ -84,7 +98,7 @@ const GameScreen: React.FC<GameScreenProps> = ({
       </div>
 
       {/* Exit Button */}
-      <div className="fixed top-5 left-5 z-50">
+      <div className="fixed top-5 left-5 z-[100]">
         <button
           onClick={onExit}
           className="group flex items-center justify-center h-12 w-12 rounded-full bg-white/50 dark:bg-black/20 hover:bg-rose-500 hover:text-white dark:hover:bg-rose-600 hover:w-32 hover:px-4 backdrop-blur-sm shadow-sm transition-all duration-300 overflow-hidden text-[#0d1c17] dark:text-white border border-transparent hover:border-rose-400"
@@ -110,7 +124,7 @@ const GameScreen: React.FC<GameScreenProps> = ({
 
         <div className="relative w-full h-full max-w-7xl mx-auto p-6 flex items-center justify-center">
           {/* Floating Element: Cloud */}
-          <div 
+          <div
             className="absolute top-[20%] left-[20%] pointer-events-auto cursor-pointer transition-transform hover:scale-90 animate-float-1"
             style={animationStyle}
           >
@@ -125,9 +139,9 @@ const GameScreen: React.FC<GameScreenProps> = ({
           <div
             onClick={handleScore}
             className={`relative z-10 group cursor-pointer select-none ${config.gravity ? 'animate-float-2' : ''}`}
-            style={{ 
-                ...animationStyle,
-                transform: `scale(${config.targetSize})` 
+            style={{
+              ...animationStyle,
+              transform: `scale(${config.targetSize})`
             }}
           >
             <div
@@ -171,7 +185,7 @@ const GameScreen: React.FC<GameScreenProps> = ({
       </div>
 
       {/* Pause Button */}
-      <div className="fixed top-5 right-5 z-50">
+      <div className="fixed top-5 right-5 z-[100]">
         <button
           onClick={onPause}
           className="group flex items-center justify-center h-12 w-12 rounded-full bg-white/50 dark:bg-black/20 hover:bg-white dark:hover:bg-[#1a332b] hover:w-32 hover:px-4 backdrop-blur-sm shadow-sm transition-all duration-300 overflow-hidden text-[#0d1c17] dark:text-white border border-transparent hover:border-gray-100 dark:hover:border-gray-700"
@@ -189,3 +203,4 @@ const GameScreen: React.FC<GameScreenProps> = ({
 };
 
 export default GameScreen;
+
